@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS ANAMUL</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+            overflow-y: auto;
+        }
+        .container { width: 95%; max-width: 480px; }
+        .card {
+            background: rgba(20, 20, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 35px;
+            margin: 20px 0;
+            box-shadow: 0 0 50px rgba(142, 68, 173, 0.7);
+            border: 1px solid rgba(142, 68, 173, 0.3);
+            text-align: center;
+        }
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s infinite alternate;
+            margin: 0 0 15px;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #ff00ff; }
+            to { text-shadow: 0 0 40px #00ffff; }
+        }
+        .subtitle { color: #ccc; font-size: 1.3em; margin-bottom: 30px; }
+        .secure-btn {
+            background: linear-gradient(45deg, #333, #555);
+            padding: 18px;
+            border-radius: 18px;
+            margin: 25px 0;
+            font-size: 1.2em;
+            color: #00ffea;
+            box-shadow: 0 0 20px rgba(0, 255, 234, 0.3);
+        }
+        input {
+            width: 100%;
+            padding: 22px;
+            margin: 18px 0;
+            background: rgba(40, 40, 60, 0.6);
+            border: 2px solid #555;
+            border-radius: 18px;
+            color: white;
+            font-size: 1.3em;
+            transition: border 0.3s;
+        }
+        input.error {
+            border-color: #e74c3c;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.5);
+        }
+        button {
+            width: 100%;
+            padding: 22px;
+            margin: 20px 0;
+            background: linear-gradient(45deg, #8e44ad, #e91e63);
+            border: none;
+            border-radius: 18px;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(142, 68, 173, 0.6);
+        }
+        .balance {
+            background: linear-gradient(45deg, #7b1fa2, #9c27b0);
+            padding: 30px;
+            border-radius: 25px;
+            font-size: 2.2em;
+            margin: 40px 0;
+            box-shadow: 0 0 40px rgba(155, 89, 182, 0.6);
+        }
+        select {
+            width: 100%;
+            padding: 22px;
+            background: rgba(40, 40, 60, 0.6);
+            border: 1px solid #555;
+            border-radius: 18px;
+            color: white;
+            font-size: 1.3em;
+            margin: 20px 0;
+        }
+        .qty-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+        .qty-btn {
+            width: 80px;
+            padding: 20px;
+            font-size: 2.5em;
+            background: rgba(50, 50, 80, 0.8);
+            border-radius: 20px;
+            margin: 0 20px;
+        }
+        .qty-display {
+            font-size: 3em;
+            padding: 0 30px;
+            color: #ff00ff;
+            text-shadow: 0 0 20px #ff00ff;
+        }
+        textarea {
+            width: 100%;
+            height: 180px;
+            background: rgba(30, 30, 50, 0.7);
+            border: 1px solid #555;
+            border-radius: 18px;
+            padding: 20px;
+            color: white;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+        .copy-btn {
+            background: #27ae60 !important;
+            margin-top: 15px !important;
+        }
+        .set-btn {
+            background: #f39c12 !important;
+            margin-top: 15px !important;
+            display: none;
+        }
+        .product-list {
+            text-align: left;
+            background: rgba(30, 30, 50, 0.5);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 40px 0;
+        }
+        .product-item {
+            padding: 18px 0;
+            font-size: 1.3em;
+            border-bottom: 1px solid rgba(100, 100, 150, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-item:last-child { border-bottom: none; }
+        .price { color: #00ffea; font-weight: bold; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 40px 0;
+        }
+        th {
+            background: rgba(50, 50, 80, 0.8);
+            padding: 20px;
+            font-size: 1.2em;
+        }
+        td {
+            padding: 20px;
+            border-bottom: 1px solid rgba(100, 100, 150, 0.3);
+        }
+        .hidden { display: none; }
+
+        /* কাস্টম অ্যালার্ট */
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a1a2e;
+            border: 2px solid #e74c3c;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(231, 76, 60, 0.7);
+            z-index: 1000;
+            max-width: 80%;
+        }
+        .custom-alert p {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        .custom-alert button {
+            background: #e74c3c;
+            padding: 15px 40px;
+            font-size: 1.3em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Login -->
+    <div id="login" class="card">
+        <h1>AS ANAMUL PANEL</h1>
+        <p class="subtitle">Premium Access</p>
+        <div class="secure-btn">Ultra Secure Portal</div>
+        <input type="text" id="user" placeholder="Username">
+        <input type="password" id="pass" placeholder="Password">
+        <button onclick="login()">LOGIN SECURELY →</button>
+    </div>
+
+    <!-- Finalizing Security -->
+    <div id="finalizing" class="card hidden">
+        <div style="font-size:5em; color:#9c27b0; margin:40px 0;">🛡️</div>
+        <h2>Security Check</h2>
+        <p>Finalizing security...</p>
+        <div style="width:100%; background:#333; height:12px; border-radius:12px; margin:30px 0;">
+            <div style="width:90%; background:linear-gradient(90deg,#8e44ad,#e91e63); height:12px; border-radius:12px;"></div>
+        </div>
+    </div>
+
+    <!-- All ok -->
+    <div id="security" class="card hidden">
+        <div style="font-size:7em; color:#2ecc71; margin:50px 0;">✔</div>
+        <h2 style="color:#2ecc71; font-size:2.5em;">All ok</h2>
+        <p>Redirecting to dashboard...</p>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dash" class="card hidden">
+        <h1>Reseller Dashboard</h1>
+        <p>Welcome ✨</p>
+        <div class="balance">Balance: <span id="balanceAmount">2000000</span> Dollar</div>
+
+        <h2 style="color:#9c27b0; font-size:2em;">Key Generator</h2>
+        <label style="display:block; text-align:left; color:#ccc; font-size:1.2em; margin:10px 0;">Product Type:</label>
+        <select id="prod">
+            <option data-price="32">Drip Aimkill Pc – 32 Dollar (30 Days)</option>
+            <option data-price="18">Drip Android ApkMod – 18 Dollar (15 Days)</option>
+            <option data-price="26">8BP Ezteam Android – 26 Dollar (30 Days)</option>
+            <option data-price="10">Hg Cheat ApkMod – 10 Dollar (10 Days)</option>
+            <option data-price="15">Prime Apkmod – 15 Dollar (15 Days)</option>
+            <option data-price="26">Brmod SilentAim PC – 26 Dollar (30 Days)</option>
+            <option data-price="15">Brmod Bypass + Silent – 15 Dollar (15 Days)</option>
+            <option data-price="10">Brmod Root Android – 10 Dollar (10 Days)</option>
+            <option data-price="26">BGMI Android – 26 Dollar (30 Days)</option>
+            <option data-price="10">Pato Blue ApkMod – 10 Dollar (10 Days)</option>
+        </select>
+
+        <label style="display:block; text-align:left; color:#ccc; font-size:1.2em; margin:20px 0 10px;">Validity:</label>
+        <select id="validity">
+            <option>30 Days</option>
+            <option>20 Days</option>
+            <option>15 Days</option>
+            <option>10 Days</option>
+            <option>7 Days</option>
+            <option>1 Day</option>
+        </select>
+
+        <label style="display:block; text-align:left; color:#ccc; font-size:1.2em; margin:20px 0 10px;">Quantity:</label>
+        <div class="qty-control">
+            <button class="qty-btn" onclick="qty--; if(qty<1) qty=1; updateQty()">–</button>
+            <span class="qty-display" id="qty">1</span>
+            <button class="qty-btn" onclick="qty++; updateQty()">+</button>
+        </div>
+
+        <button onclick="gen()">⚡ GENERATE KEYS</button>
+        <button class="copy-btn" onclick="copyKeys()" id="copyBtn" style="display:none;">📋 COPY KEYS</button>
+        <button class="set-btn" onclick="setNewKey()" id="setBtn" style="display:none;">🔑 SET KEY (If not working)</button>
+        <textarea id="keys" placeholder="Generated keys will appear here..." readonly></textarea>
+
+        <h2 style="color:#9c27b0; font-size:2em; margin-top:50px;">Product List</h2>
+        <div class="product-list">
+            <div class="product-item">Drip Aimkill Pc <span class="price">32 Dollar (30 Days)</span></div>
+            <div class="product-item">Drip Android ApkMod <span class="price">18 Dollar (15 Days)</span></div>
+            <div class="product-item">8BP Ezteam Android <span class="price">26 Dollar (30 Days)</span></div>
+            <div class="product-item">Hg Cheat ApkMod <span class="price">10 Dollar (10 Days)</span></div>
+            <div class="product-item">Prime Apkmod <span class="price">15 Dollar (15 Days)</span></div>
+            <div class="product-item">Brmod SilentAim PC <span class="price">26 Dollar (30 Days)</span></div>
+            <div class="product-item">Brmod Bypass + Silent <span class="price">15 Dollar (15 Days)</span></div>
+            <div class="product-item">Brmod Root Android <span class="price">10 Dollar (10 Days)</span></div>
+            <div class="product-item">BGMI Android <span class="price">26 Dollar (30 Days)</span></div>
+            <div class="product-item">Pato Blue ApkMod <span class="price">10 Dollar (10 Days)</span></div>
+        </div>
+
+        <h2 style="color:#9c27b0; font-size:2em;">Transaction History</h2>
+        <table id="historyTable">
+            <tr><th>ID</th><th>DATE & TIME</th><th>DESCRIPTION</th><th>AMOUNT</th></tr>
+            <tr><td>128</td><td>2025-10-07 09:38:25</td><td>Purchase: Drip Client 7 Days</td><td>-10</td></tr>
+            <tr><td>127</td><td>2025-10-07 09:31:07</td><td>Purchase: Drip Client 7 Days</td><td>-10</td></tr>
+        </table>
+
+        <button onclick="out()" style="background:#e74c3c; margin-top:40px;">Logout</button>
+    </div>
+
+    <!-- কাস্টম অ্যালার্ট -->
+    <div id="customAlert" class="custom-alert hidden">
+        <p id="alertMessage">Wrong Username or Password!</p>
+        <button onclick="closeAlert()">OK</button>
+    </div>
+
+</div>
+
+<script>
+    let qty = 1;
+    let balance = 2000000;
+    let transactionId = 129;
+
+    function updateQty() {
+        document.getElementById('qty').innerText = qty;
+    }
+
+    function updateBalance() {
+        document.getElementById('balanceAmount').innerText = balance.toLocaleString();
+    }
+
+    function showAlert(message) {
+        document.getElementById('alertMessage').innerText = message;
+        document.getElementById('customAlert').classList.remove('hidden');
+    }
+
+    function closeAlert() {
+        document.getElementById('customAlert').classList.add('hidden');
+    }
+
+    function login() {
+        const u = document.getElementById('user').value.trim();
+        const p = document.getElementById('pass').value;
+
+        const userInput = document.getElementById('user');
+        const passInput = document.getElementById('pass');
+
+        userInput.classList.remove('error');
+        passInput.classList.remove('error');
+
+        if (u === "anamul" && p === "doyalbaba2025") {
+            document.getElementById('login').classList.add('hidden');
+            document.getElementById('finalizing').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('finalizing').classList.add('hidden');
+                document.getElementById('security').classList.remove('hidden');
+            }, 2500);
+
+            setTimeout(() => {
+                document.getElementById('security').classList.add('hidden');
+                document.getElementById('dash').classList.remove('hidden');
+                updateBalance();
+            }, 5000);
+        } else {
+            userInput.classList.add('error');
+            passInput.classList.add('error');
+            showAlert("Wrong Username or Password!");
+        }
+    }
+
+    function gen() {
+        const select = document.getElementById('prod');
+        const price = parseInt(select.options[select.selectedIndex].dataset.price);
+        const totalCost = price * qty;
+
+        if (totalCost > balance) {
+            showAlert("Insufficient Balance! Need " + totalCost + " Dollar");
+            return;
+        }
+
+        balance -= totalCost;
+        updateBalance();
+
+        let keys = "";
+        for (let i = 0; i < qty; i++) {
+            keys += Math.random().toString(36).substring(2, 15).toUpperCase() + 
+                    Math.random().toString(36).substring(2, 10).toUpperCase() + "\n";
+        }
+        document.getElementById('keys').value = keys.trim();
+        document.getElementById('copyBtn').style.display = "block";
+        document.getElementById('setBtn').style.display = "block";
+
+        // সঠিক তারিখ + সময়
+        const now = new Date();
+        const dateTime = now.getDate().toString().padStart(2, '0') + "-" + 
+                         (now.getMonth() + 1).toString().padStart(2, '0') + "-" + 
+                         now.getFullYear() + " " + 
+                         now.getHours().toString().padStart(2, '0') + ":" + 
+                         now.getMinutes().toString().padStart(2, '0') + ":" + 
+                         now.getSeconds().toString().padStart(2, '0');
+
+        const productName = select.options[select.selectedIndex].text.split(' – ')[0];
+        const desc = `Purchase: ${productName} × ${qty}`;
+
+        // হিস্ট্রি যোগ করা (tbody-তে)
+        const tbody = document.querySelector('#historyTable tbody') || document.getElementById('historyTable');
+        const row = tbody.insertRow(1); // উপরে যোগ হবে
+        row.innerHTML = `
+            <td>${transactionId}</td>
+            <td>${dateTime}</td>
+            <td>${desc}</td>
+            <td>-${totalCost}</td>
+        `;
+        transactionId++;
+
+        showAlert(`Generated ${qty} Keys! Deducted ${totalCost} Dollar`);
+    }
+
+    function copyKeys() {
+        const textarea = document.getElementById('keys');
+        textarea.select();
+        document.execCommand("copy");
+        showAlert("Keys copied to clipboard!");
+    }
+
+    function setNewKey() {
+        gen();
+    }
+
+    function out() {
+        document.getElementById('dash').classList.add('hidden');
+        document.getElementById('login').classList.remove('hidden');
+        document.getElementById('user').value = '';
+        document.getElementById('pass').value = '';
+        document.getElementById('keys').value = '';
+        document.getElementById('copyBtn').style.display = "none";
+        document.getElementById('setBtn').style.display = "none";
+        qty = 1;
+        updateQty();
+    }
+</script>
+
+</body>
+</html>
